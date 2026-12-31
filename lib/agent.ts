@@ -32,6 +32,7 @@ export interface Reply { text: string; sources: string[]; jobs: RankedJob[]; ret
 export interface TurnContext { history: Content[]; profile: Profile | null; summary: string | null; pastChats: string[] }
 
 const MAX_STEPS = 3;
+const UPLOAD_TIP = "\n\nUpload your resume with 📎 and I can rank jobs for you.";
 
 /** One user turn: the model picks a tool, the app runs it, and the model answers from the result. */
 export async function runAgent(message: string, context: TurnContext, trace: Trace, onStatus: (status: string) => void): Promise<Reply> {
@@ -93,9 +94,9 @@ async function runJobTool(name: string, args: Record<string, unknown>, profile: 
     const { jobs, found, exact } = await searchJobs(keyword, { location: place, years: stated }, profile, trace);
     const level = stated === undefined ? "" : stated < 1 ? " open to freshers" : ` for about ${stated} years of experience`;
     return { jobs, text: jobs.length && !exact
-      ? `I found no job titled exactly *${keyword}*${place ? ` in ${place}` : ""}, but ${jobs.length === 1 ? "this one is" : `these ${jobs.length} are`} related${level && ` and${level}`}:`
+      ? `I found no job titled exactly *${keyword}*${place ? ` in ${place}` : ""}, but ${jobs.length === 1 ? "this one is" : `these ${jobs.length} are`} related${level && ` and${level}`}:${profile ? "" : UPLOAD_TIP}`
       : jobs.length
-      ? `Here ${jobs.length === 1 ? "is 1 opening" : `are ${jobs.length} openings`} for *${keyword}*${place ? ` in ${place}` : ""}${level}${profile ? ", ranked against your resume" : ""}:`
+      ? `Here ${jobs.length === 1 ? "is 1 opening" : `are ${jobs.length} openings`} for *${keyword}*${place ? ` in ${place}` : ""}${level}${profile ? ", ranked against your resume" : ""}:${profile ? "" : UPLOAD_TIP}`
       : found ? `I found ${found} ${found === 1 ? "result" : "results"} for *${keyword}*, but none fits ${profile ? "your resume" : "your request"}${place ? ` in ${place}` : ""}${level}.` : `There are no openings for *${keyword}* on the portal right now. Try a broader word.` };
   } catch (error) {
     if (!(error instanceof JobsError)) throw error;

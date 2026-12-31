@@ -27,7 +27,7 @@ Leave `DATABASE_URL` empty on a laptop. The app then uses a Postgres database st
 | Command | What it does |
 |---|---|
 | `npm test` | Tests the app against stand-in services. Free, no key needed |
-| `npm run eval` | Asks the real model 44 questions and checks the facts |
+| `npm run eval` | Asks the real model 45 questions and checks the facts |
 | `npm run ingest` | Reloads the Knowledge Base after the document changes |
 
 ## Deploy to Vercel

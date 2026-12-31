@@ -24,6 +24,7 @@
   { "q": "Should I become an AI engineer or an ML engineer if I am a software developer?", "need": ["AI engineer"] },
   { "q": "I am a fresher. What should I focus on to get into AI?", "need": ["project"] },
   { "q": "What mistakes should I avoid when learning AI?", "need": ["tutorial|evaluation|framework|security"] },
+  { "q": "How do I become an FDE?", "need": ["RAG", "agents", "project|deploy"], "why": "Steps first, not only the course" },
   { "q": "How do I prepare for AI interviews?", "need": ["project", "mock|fundamentals|system design"] },
   { "q": "What projects is the Alumnx team building?", "need": ["drone", "clinic|vet|pet"] },
   { "q": "Tell me about an alumni who joined EPAM", "need": ["Santhosh"] },
