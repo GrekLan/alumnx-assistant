@@ -12,7 +12,8 @@ export interface Job {
   title: string; company: string; location: string; mode: string; url: string;
   minYears: number | null; maxYears: number | null; skills: string[]; description: string;
 }
-export interface RankedJob { title: string; company: string; location: string; url: string; score: number | null; why: string; missing: string }
+interface JobFilter { location?: string; years?: number }
+export interface RankedJob { title: string; company: string; location: string; url: string; experience?: string; score: number | null; why: string; missing: string }
 
 export class JobsError extends Error {}
 
@@ -252,10 +253,12 @@ const RANK_SCHEMA = {
 
 const MIN_SCORE = 60;
 const RESULTS_PER_SEARCH = 40;
-const MAX_RANKED = 15;
+const MAX_RANKED = 18;
 
 export async function rankJobs(jobs: Job[], profile: Profile, trace: Trace): Promise<RankedJob[]> {
-  // The portal's own order is kept: the resume search comes first, so its best matches are at the top.
+  // Skills named in the listing count most. The portal's order breaks ties: its resume matches come first.
+  const points = new Map(jobs.map((job, i) => [job, skillOverlap(job, profile.skills).length * 2 + 3 * (1 - i / jobs.length)]));
+  jobs = [...jobs].sort((a, b) => points.get(b)! - points.get(a)!);
   // Some listings state the experience only on their page, so the rules run again once pages are read.
   const detailed = (await addDetails(jobs.slice(0, MAX_RANKED))).map((job) => (job.minYears === null ? { ...job, ...yearsIn(job.description) } : job));
   const shortlist = filterJobs(detailed, profile.years_experience)
@@ -288,24 +291,50 @@ export async function rankJobs(jobs: Job[], profile: Profile, trace: Trace): Pro
 
 /** Title, company and link are copied from the portal's data. The model never writes them. */
 export const card = (job: Job, score: number | null, why: string, missing: string): RankedJob =>
-  ({ title: job.title, company: job.company, location: [job.location, job.mode].filter(Boolean).join(", "), url: job.url, score, why, missing });
+  ({ title: job.title, company: job.company, location: [job.location, job.mode].filter(Boolean).join(", "), url: job.url, experience: experienceLabel(job), score, why, missing });
+
+function experienceLabel({ minYears, maxYears }: Job): string {
+  if (minYears === null) return "";
+  if (minYears === 0) return maxYears && maxYears > 1 ? `0 to ${maxYears} years` : "Freshers";
+  return maxYears ? `${minYears} to ${maxYears} years` : `${minYears}+ years`;
+}
 
 export async function findJobsForProfile(profile: Profile, location: string | undefined, trace: Trace) {
   const summary = [profile.headline, `Skills: ${profile.skills.join(", ")}`, `Experience: ${profile.years_experience} years. ${profile.experience.join("; ")}`,
     `Qualifications: ${profile.qualifications.join("; ")}`].join("\n");
+  // The portal matches a keyword as an exact phrase, so short, varied keywords find far more than long ones.
+  const keywords = [...profile.target_roles.slice(0, 3), ...(profile.years_experience <= 1 ? ["intern"] : []), ...profile.skills.slice(0, 4),
+    ...["LLM", "RAG", "LangChain", "Python"].filter((k) => profile.skills.some((s) => s.toLowerCase().includes(k.toLowerCase())))];
   const found = await callPortal([
     { tool: "search_jobs_by_resume", text: summary, skills: profile.skills },
-    ...[...profile.target_roles.slice(0, 3), ...(profile.years_experience <= 1 ? [`${profile.target_roles[0] ?? "AI Engineer"} intern`] : [])]
-      .map((text) => ({ tool: "search_jobs_by_keyword" as const, text })),
+    ...[...new Set(keywords)].slice(0, 9).map((text) => ({ tool: "search_jobs_by_keyword" as const, text })),
   ]);
   const kept = filterJobs(found, profile.years_experience, location);
   return { found: found.length, kept: kept.length, jobs: await rankJobs(kept, profile, trace) };
 }
 
-export async function searchJobs(keyword: string, location: string | undefined, profile: Profile | null, trace: Trace) {
-  const found = await callPortal([{ tool: "search_jobs_by_keyword", text: keyword.slice(0, 80) }]);
-  const kept = filterJobs(found, profile?.years_experience ?? null, location);
-  const jobs = profile ? await rankJobs(kept, profile, trace)
-    : (await addDetails(kept.slice(0, 5))).map((job) => card(job, null, `Matches your search for "${keyword}".`, ""));
-  return { found: found.length, kept: kept.length, jobs };
+const GENERIC = /^(jobs?|roles?|openings?|engineers?|developers?|specialist|analyst|manager|senior|junior|lead|fresher|freshers|intern|internship|the|and|for|in|of)$/i;
+
+/** "python developer" may appear in no listing, so "python" is searched too and exact matches are shown first. */
+export async function searchJobs(keyword: string, filter: JobFilter, profile: Profile | null, trace: Trace) {
+  const phrase = keyword.slice(0, 80);
+  const words = phrase.split(/[\s/,]+/).filter((w) => w.length > 1 && !GENERIC.test(w) && w.toLowerCase() !== phrase.toLowerCase()).slice(0, 3);
+  const all = await callPortal([phrase, ...words].map((text) => ({ tool: "search_jobs_by_keyword" as const, text })));
+  const closeness = (job: Job) => {
+    const title = job.title.toLowerCase();
+    if (title.includes(phrase.toLowerCase())) return 100;
+    const skills = job.skills.join(" ").toLowerCase();
+    return words.reduce((sum, w) => sum + (title.includes(w.toLowerCase()) ? 2 : skills.includes(w.toLowerCase()) ? 1 : 0), 0);
+  };
+  const found = [...all].sort((a, b) => closeness(b) - closeness(a));
+  const years = filter.years ?? profile?.years_experience ?? null;
+  const kept = filterJobs(found, years, filter.location);
+  let jobs: RankedJob[];
+  if (profile) jobs = await rankJobs(kept, filter.years === undefined ? profile : { ...profile, years_experience: filter.years }, trace);
+  else {
+    const detailed = (await addDetails(kept.slice(0, 10))).map((job) => (job.minYears === null ? { ...job, ...yearsIn(job.description) } : job));
+    jobs = filterJobs(detailed, years, filter.location).slice(0, 5)
+      .map((job) => card(job, null, job.skills.length ? `Asks for ${job.skills.slice(0, 5).join(", ")}.` : "", ""));
+  }
+  return { found: found.length, jobs, exact: jobs.some((job) => job.title.toLowerCase().includes(phrase.toLowerCase())) };
 }

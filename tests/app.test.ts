@@ -56,16 +56,33 @@ test("a question uses the Knowledge Base and names its sections", async () => {
 
 test("jobs: duplicates, big experience gaps, weak fits and invented ids are removed; post_job never runs", async () => {
   const reply = await lib.runAgent("Which jobs fit my resume?", context(PROFILE), { conversationId: CHAT }, () => {});
-  assert.deepEqual(reply.jobs.map((j: any) => j.url), ["https://alumnx.com/jobs/c1763546", "https://alumnx.com/jobs/aaaa0001", "https://alumnx.com/jobs/aaaa0002", "https://alumnx.com/jobs/c82517c3"], "no manager role, no job whose page asks for 5+ years");
-  assert.deepEqual(reply.jobs.map((j: any) => j.company), ["dubdub", "Shop", "Other Co", "PRISM"], "same title at two companies is two jobs");
-  assert.equal(reply.jobs[1].location, "Bengaluru, India / Chennai, India / Mumbai, India, remote");
-  assert.equal(reply.jobs[3].location, "Gurugram, India");
-  assert.equal(reply.jobs[3].missing, "Google ADK, LLMS not on your resume");
+  assert.deepEqual(reply.jobs.map((j: any) => j.url).sort(), ["https://alumnx.com/jobs/aaaa0001", "https://alumnx.com/jobs/aaaa0002", "https://alumnx.com/jobs/c1763546", "https://alumnx.com/jobs/c82517c3"], "no manager role, no job whose page asks for 5+ years");
+  assert.deepEqual(reply.jobs.map((j: any) => j.company).sort(), ["Other Co", "PRISM", "Shop", "dubdub"], "same title at two companies is two jobs");
+  const by = (company: string) => reply.jobs.find((j: any) => j.company === company);
+  assert.equal(by("Shop").location, "Bengaluru, India / Chennai, India / Mumbai, India, remote");
+  assert.equal(by("PRISM").location, "Gurugram, India");
+  assert.equal(by("PRISM").missing, "Google ADK, LLMS not on your resume");
   assert.deepEqual(lib.missingSkills({ skills: ["LLMS", "Next JS", "Google ADK"] }, { ...PROFILE, skills: ["LLM evaluation", "Next.js"] }), ["Google ADK"]);
   assert.equal(seen.postJob, 0);
   await assert.rejects(lib.callPortal([{ tool: "post_job", text: "x" }]), /not allowed/);
   assert.equal(seen.postJob, 0);
   assert.match((await lib.runAgent("jobs for my resume", context(), {}, () => {})).text, /upload your resume/);
+});
+
+test("job search without a resume respects 'freshers' and falls back from an exact phrase to its words", async () => {
+  const fresher = await lib.runAgent("AI jobs for freshers", context(), {}, () => {});
+  assert.ok(fresher.jobs.length > 0 && fresher.jobs.every((j: any) => !/architect|manager|platform/i.test(j.title)));
+  assert.match(fresher.text, /freshers/);
+  assert.equal(fresher.jobs[0].experience, "Freshers");
+  const related = await lib.runAgent("python jobs", context(), {}, () => {});
+  assert.match(related.text, /no job titled exactly/);
+  assert.equal(related.jobs[0].title, "Python Developer");
+});
+
+test("two questions in one message each get their own passages", async () => {
+  const hits = await lib.searchKnowledgeBase(["Where is the office in Kondapur?", "When are interns announced?"]);
+  assert.ok(hits.some((h: any) => h.content.includes("5th Floor")) && hits.some((h: any) => h.content.includes("7 January")));
+  assert.equal(new Set(hits.map((h: any) => h.id)).size, hits.length);
 });
 
 test("the portal's secret link never appears in errors", async () => {

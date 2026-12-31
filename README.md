@@ -27,7 +27,7 @@ Leave `DATABASE_URL` empty on a laptop. The app then uses a Postgres database st
 | Command | What it does |
 |---|---|
 | `npm test` | Tests the app against stand-in services. Free, no key needed |
-| `npm run eval` | Asks the real model 40 questions and checks the facts |
+| `npm run eval` | Asks the real model 44 questions and checks the facts |
 | `npm run ingest` | Reloads the Knowledge Base after the document changes |
 
 ## Deploy to Vercel
@@ -63,6 +63,7 @@ After the reply -> question type + sentiment + summary (one call) -> dashboard
 - **Two searches, merged.** Meaning handles different wording. Exact words catch names, fees and dates.
 - **Code before model for jobs.** Duplicates, senior titles and large experience gaps are removed by plain rules, and skill gaps are worked out in code. The model only ranks what is left, and weak matches are not shown.
 - **Job details come from the job's own page.** The portal's search returns only a title, place and experience. The app reads the company and description from each promising job's public page before ranking, and caches them for an hour.
+- **Broad job search, strict filter.** The portal matches exact phrases, so the app also searches single words and skills, then filters and ranks the results.
 - **The model never writes job links.** Titles, companies and links are copied from the portal's data, so they cannot be invented.
 - **Replies arrive whole.** Like a real chat, the visitor sees progress and then the message.
 - **No agent framework.** The loop is short, and the organisers tested their key only with Google's SDK.

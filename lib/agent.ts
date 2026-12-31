@@ -12,7 +12,7 @@ const TOOLS: FunctionDeclaration[] = [
   {
     name: "search_knowledge_base",
     description: "Search the official Alumnx AI Labs Knowledge Base: programs, fees, dates, curriculum, founder, projects, alumni, Talent Hunt, career advice, contact.",
-    parametersJsonSchema: { type: "object", properties: { question: { type: "string", description: "A complete question that makes sense without the chat" } }, required: ["question"] },
+    parametersJsonSchema: { type: "object", properties: { questions: { type: "array", items: { type: "string" }, description: "1 to 3 complete questions that make sense without the chat. Ask for one fact in each: split 'when does it start and what does it cost' into two" } }, required: ["questions"] },
   },
   {
     name: "find_jobs_for_resume",
@@ -22,7 +22,8 @@ const TOOLS: FunctionDeclaration[] = [
   {
     name: "search_jobs",
     description: "Search Alumnx Jobs openings by a role or skill the user names.",
-    parametersJsonSchema: { type: "object", properties: { keyword: { type: "string", description: "1 to 3 words, such as 'AI Engineer'" }, location }, required: ["keyword"] },
+    parametersJsonSchema: { type: "object", properties: { keyword: { type: "string", description: "1 to 3 words, such as 'AI Engineer'. Leave out the place, the experience and the word jobs" }, location,
+      experience_years: { type: "number", description: "Only if the user states it. 0 for fresher, intern, student or entry level" } }, required: ["keyword"] },
   },
 ];
 
@@ -66,7 +67,8 @@ export async function runAgent(message: string, context: TurnContext, trace: Tra
     contents.push({
       role: "user",
       parts: await Promise.all(calls.slice(0, 3).map(async (call) => {
-        const passages = await searchKnowledgeBase(String(call.args?.question ?? message).slice(0, 500), trace);
+        const asked = [call.args?.questions ?? []].flat().map((q) => String(q).trim().slice(0, 300)).filter(Boolean).slice(0, 3);
+        const passages = await searchKnowledgeBase(asked.length ? asked : [message.slice(0, 500)], trace);
         passages.forEach((p) => sources.add(p.section));
         return { functionResponse: { id: call.id, name: call.name, response: { passages: passages.map(({ section, content }) => ({ section, content })) } } };
       })),
@@ -87,10 +89,14 @@ async function runJobTool(name: string, args: Record<string, unknown>, profile: 
     }
     const keyword = String(args.keyword ?? "").trim();
     if (!keyword) return { text: "Which role or skill should I search for?", jobs: [] };
-    const { jobs, found } = await searchJobs(keyword, place, profile, trace);
-    return { jobs, text: jobs.length
-      ? `Here ${jobs.length === 1 ? "is 1 opening" : `are ${jobs.length} openings`} for *${keyword}*${place ? ` in ${place}` : ""}${profile ? ", ranked against your resume" : ""}:`
-      : found ? `I found ${found} ${found === 1 ? "result" : "results"} for *${keyword}*, but none fits ${profile ? "your resume" : "your request"}${place ? ` in ${place}` : ""}.` : `There are no openings for *${keyword}* on the portal right now. Try a broader word.` };
+    const stated = typeof args.experience_years === "number" ? args.experience_years : undefined;
+    const { jobs, found, exact } = await searchJobs(keyword, { location: place, years: stated }, profile, trace);
+    const level = stated === undefined ? "" : stated < 1 ? " open to freshers" : ` for about ${stated} years of experience`;
+    return { jobs, text: jobs.length && !exact
+      ? `I found no job titled exactly *${keyword}*${place ? ` in ${place}` : ""}, but ${jobs.length === 1 ? "this one is" : `these ${jobs.length} are`} related${level && ` and${level}`}:`
+      : jobs.length
+      ? `Here ${jobs.length === 1 ? "is 1 opening" : `are ${jobs.length} openings`} for *${keyword}*${place ? ` in ${place}` : ""}${level}${profile ? ", ranked against your resume" : ""}:`
+      : found ? `I found ${found} ${found === 1 ? "result" : "results"} for *${keyword}*, but none fits ${profile ? "your resume" : "your request"}${place ? ` in ${place}` : ""}${level}.` : `There are no openings for *${keyword}* on the portal right now. Try a broader word.` };
   } catch (error) {
     if (!(error instanceof JobsError)) throw error;
     return { text: "The Alumnx Jobs portal is not responding right now. Please try again in a minute, or browse alumnx.com/jobs.", jobs: [] };

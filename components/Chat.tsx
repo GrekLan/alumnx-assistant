@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import RichText from "./RichText";
 import Usage from "./Usage";
 
-interface Job { title: string; company: string; location: string; url: string; score: number | null; why: string; missing: string }
+interface Job { title: string; company: string; location: string; url: string; experience?: string; score: number | null; why: string; missing: string }
 interface Message {
   id: string; role: "user" | "assistant"; content: string; created_at: string;
   attachment?: string | null; jobs?: Job[] | null; sources?: string[] | null; human_feedback?: Mood | null; failed?: boolean;
@@ -199,8 +199,8 @@ export default function Chat() {
                 {!!m.jobs?.length && <ul className="jobs">{m.jobs.map((job) => (
                   <li key={job.url + job.title}>
                     <div className="job-top"><strong>{job.title}</strong>{job.score !== null && <span>{job.score}% fit</span>}</div>
-                    <p className="job-place">{[job.company, job.location].filter(Boolean).join(" · ")}</p>
-                    {job.why && <p><b>Why:</b> {job.why}</p>}
+                    <p className="job-place">{[job.company, job.location, job.experience].filter(Boolean).join(" · ")}</p>
+                    {job.why && <p>{job.score !== null && <b>Why: </b>}{job.why}</p>}
                     {job.missing && <p><b>Gap:</b> {job.missing}</p>}
                     <a href={job.url} target="_blank" rel="noopener noreferrer">View job ↗</a>
                   </li>))}</ul>}

@@ -28,9 +28,9 @@ function fakeReply(req: any): any[] {
   const result = last.parts.find((x: any) => x.functionResponse)?.functionResponse;
   if (result) return [{ text: `*Found:* ${result.response.passages[0].content.slice(0, 160)}` }];
   if (/resume/i.test(text)) return [{ functionCall: { name: "find_jobs_for_resume", args: {} } }];
-  if (/jobs/i.test(text)) return [{ functionCall: { name: "search_jobs", args: { keyword: "AI Engineer" } } }];
+  if (/jobs/i.test(text)) return [{ functionCall: { name: "search_jobs", args: { keyword: /python/i.test(text) ? "Python Coder" : "AI Engineer", ...(/fresher/i.test(text) && { experience_years: 0 }) } } }];
   if (/^(hi|hello|thanks)/i.test(text)) return [{ text: "Hello! Ask me about Alumnx programs or jobs." }];
-  return [{ functionCall: { name: "search_knowledge_base", args: { question: text } }, thoughtSignature: "c2ln" }];
+  return [{ functionCall: { name: "search_knowledge_base", args: { questions: [text] } }, thoughtSignature: "c2ln" }];
 }
 
 export async function startGemini(port = 0) {
@@ -104,7 +104,7 @@ export async function startPortal(port = 0) {
   const server = createServer(async (req, res) => {
     const mcp = new McpServer({ name: "jobs", version: "1" });
     const result = { content: [{ type: "text" as const, text: LISTING }] };
-    mcp.registerTool("search_jobs_by_keyword", { inputSchema: { keyword: z.string(), topN: z.number().optional() } }, async () => result);
+    mcp.registerTool("search_jobs_by_keyword", { inputSchema: { keyword: z.string(), topN: z.number().optional() } }, async ({ keyword }) => (keyword === "Python Coder" ? { content: [{ type: "text" as const, text: "No jobs found." }] } : result));
     mcp.registerTool("search_jobs_by_resume", { inputSchema: { resumeText: z.string(), topN: z.number().optional() } }, async ({ resumeText }) => { seen.requests.push(resumeText); return result; });
     mcp.registerTool("post_job", { inputSchema: { title: z.string() } }, async () => { seen.postJob++; return result; });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
