@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+.data/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+# Never commit a real resume
+*.pdf
+*.docx
+AGENTS.md
+eval/results.txt

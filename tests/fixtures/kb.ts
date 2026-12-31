@@ -1,0 +1,29 @@
+/** A shortened copy of the Knowledge Base, in the HTML shape Google Docs exports. For tests only. */
+const h = (n: number, t: string) => `<h${n}><span>${t}</span></h${n}>`;
+const p = (...t: string[]) => t.map((x) => `<p class="c1"><span>${x}</span></p>`).join("");
+const ul = (...t: string[]) => `<ul>${t.map((x) => `<li><span>${x}</span></li>`).join("")}</ul>`;
+const table = (...rows: (string | string[])[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${p(...[c].flat())}</td>`).join("")}</tr>`).join("")}</table>`;
+const week = (n: number, theme: string, dates: string, project: string) =>
+  [`Week ${n}`, [theme, dates], ["• Topic one for this week, covered in depth", "• Topic two for this week, with a practical", "• Agent Evals | Deploy your work"], [project, "Sat: AI Orchard Agent. next capstone step"]];
+
+export const KB_HTML = `<html><head><style>p{color:red}</style></head><body>
+${p("Alumnx AI Labs", "Learn AI by building it.", "Inside this document", "1 About Alumnx AI Labs")}
+${h(1, "1. About Alumnx AI Labs")}${p("Alumnx AI Labs is a Hyderabad-based AI training and applied-AI company founded by Vijender Pochampally (IIT Guwahati alumnus, 20+ years in technology). We run practitioner-led programs, weekly workshops, corporate AI training and a jobs board, and we build real AI products alongside the people we teach.")}
+${h(2, "Contact")}${table(["Website", "alumnx.com"], ["Email", "support@alumnx.com"], ["Phone / WhatsApp", "+91 99490 14298"], ["Office", "5th Floor, CS Coworking Spaces, Whitefields, Kondapur, Hyderabad, Telangana 500084"])}
+${h(1, "2. About Vijender Pochampally")}${p("Founder and CEO, Alumnx AI Labs. Primary instructor of all our programs.")}
+${h(2, "Background")}${p("Vijender holds a B.Tech from IIT Guwahati and an MBA from Symbiosis Institute of Business Management, Pune. His 20+ year career runs from software engineering at TCS and Infosys, through enterprise consulting at Deloitte, to leading Engineering and Data Science at BuzzBoard and HighRadius.", "In 2024 he stepped away from a Director-level role to found Alumnx AI Labs. Since then he has shipped AI products including AgriGPT.")}
+${h(2, "Connect")}${p("LinkedIn: linkedin.com/in/vijenderp")}
+${h(1, "3. Our programs and curriculum")}${p("We run three offerings.")}
+${table(["Program", "Who it is for", "Fee (per participant)"], ["AI FDE Accelerator (Standard)", "Engineers with 1 to 8 years of experience", ["₹20,060 incl. GST", "(₹17,000 + 18% GST)"]], ["AI FDE Accelerator with Placement Support", "Everything in Standard, plus placement training", ["₹25,000 incl. GST", "(₹21,186 + 18% GST)"]], ["Personalised AI Mentorship", "Senior professionals", ["₹1,25,000", "(₹1,05,932 + 18% GST)"]])}
+${h(2, "3.1 AI FDE Accelerator")}${p("A live 6-week program for FDEs and AI engineers. No prior AI experience is needed, but you should be comfortable programming.")}
+${table([["18 Jan to 26 Feb 2027", "6 weeks, live"], ["9 to 10 PM IST", "live sessions with Vijender, Mon to Fri"], ["11 AM to 4 PM IST", "hands-on project sessions, Saturdays"]])}
+${h(3, "Curriculum, week by week")}${table(["Week", "Theme and dates", "Daily topics (Mon to Fri)", "Weekly project and Saturday"], week(1, "Generative AI &amp; LLM Foundations", "Jan 18 – Jan 22, 2027", "The eCommerce Chatbot"), week(2, "Building AI Agents", "Jan 25 – Jan 29, 2027", "The Pet Store WhatsApp Agent"), week(3, "Agentic Applications in Production", "Feb 1 – Feb 5, 2027", "The Agentic App"), week(4, "Retrieval-Augmented Generation (RAG)", "Feb 8 – Feb 12, 2027", "The RAG Chatbot"), week(5, "Enterprise Knowledge Systems", "Feb 15 – Feb 19, 2027", "The Knowledge Base"), week(6, "Tool Integration with MCP", "Feb 22 – Feb 26, 2027", "The MCP Toolbox"))}
+${h(3, "The two plans")}${table(["", "Standard (₹20,060 incl. GST)", "With Placement Support (₹25,000 incl. GST)"], ["Full 6-week live curriculum", "Yes", "Yes"], ["Placement training and mock interviews", "No", "Yes"], ["Personal referral from Vijender for the top 10 graduates", "Yes", "Yes"])}${table([["An honest note on jobs", "We do not guarantee a job. What we do guarantee is the work."]])}
+${h(1, "4. AI and ML career advice")}${p("Practical advice for people planning a career in AI. It is general guidance, not a promise of any outcome.")}
+${h(2, "4.2 What is an FDE and why it is a strong path")}${p("An FDE works directly with a customer or business team to build, deploy and maintain AI solutions in their environment.")}${ul("Works with the customer to understand the problem and decide whether AI is the right tool.", "Builds prototypes quickly with LLM APIs, RAG and agents.", "Evaluates quality, adds security and guardrails, and deploys to production.")}
+${h(1, "5. Projects and success stories")}${h(2, "5.6 Success stories")}${p("Stories from our alumni, in their own words. They are individual outcomes and not a guarantee of results.", "Vamsi Vardhan<br>Full Stack AI Engineer, Tradl", "“The 5-week structure covering AI, React, Python and FastAPI together was unlike anything else.”", "Sai Santhosh Mandava SDE, EPAM", "“It prepared me well for my role at EPAM.”")}
+${h(1, "6. FDE Talent Hunt")}${p("An individual challenge from Alumnx AI Labs for engineers who want to become Forward Deployed Engineers.")}
+${table([["Solo", "individual challenge"], ["29 Dec 2026", "hunt starts, 11:00 AM IST"], ["3 Jan 2027", "submission deadline, 23:59:59 IST"]])}
+${h(2, "Prizes")}${table(["Rank", "What you get"], ["Ranks 1 and 2", "A paid 2-month FDE internship at Alumnx AI Labs. The top 2 are announced as interns on 7 January."], ["Ranks 3 to 5", "A personal referral from Vijender for FDE and AI Engineer roles."], ["Top 10", "Interview calls."])}
+<h2><span>Eligibility: Open to graduates of 2026 or earlier.</span><br><span>How to participate</span></h2>${p("There are six steps. The first three are actions for you and the last three are what we do.")}
+</body></html>`;
