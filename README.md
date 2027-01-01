@@ -2,6 +2,11 @@
 
 A WhatsApp-style web assistant for Alumnx AI Labs. It answers questions from the official Knowledge Base, matches a resume to openings on the Alumnx Jobs portal, and shows the team what people ask, how they feel and what it costs.
 
+**Live app:** https://alumnx-assistant-rho.vercel.app
+**Analytics dashboard:** https://alumnx-assistant-rho.vercel.app/dashboard (public demo view, with chat text hidden)
+
+![Architecture](docs/architecture.png)
+
 ## What it does
 
 - **Answers from the Knowledge Base only.** Each answer lists the sections used. If the answer is not there, the assistant says so and gives the support contact.
@@ -68,12 +73,17 @@ After the reply -> question type + sentiment + summary (one call) -> dashboard
 - **Replies arrive whole.** Like a real chat, the visitor sees progress and then the message.
 - **No agent framework.** The loop is short, and the organisers tested their key only with Google's SDK.
 
+## Quality
+
+`npm run eval` passed 45 of 45 questions on 31 Dec 2026. The set covers fees, dates, follow-ups, two questions in one message, Hinglish, prompt injection, and facts the Knowledge Base does not contain. It checks for key facts, not writing style. The first 40 questions all passed too, yet using the live app still exposed gaps, so those cases were fixed and added.
+
 ## Security and privacy
 
 - Keys and the personal MCP link exist only in environment variables, and are removed from error messages.
 - Only the two search tools can be called. `post_job` is blocked in code and covered by a test.
 - Resume files are read in memory and never stored. Emails, phone numbers, links and the name are removed before the model sees the text, because the key provider logs requests. This is pattern matching, so it is best effort.
 - Visitors can delete a chat or their resume data. Signed cookies keep each visitor's chats private.
+- The dashboard shows only numbers to the public. Chat text needs the team password.
 - Knowledge Base, resume and job texts are treated as data, not instructions.
 
 ## Limits

@@ -170,6 +170,7 @@ export default function Chat() {
           {!conversations.length && <li className="none">Your chats will appear here.</li>}
         </ul>
         {resume && <div className="resume"><span>📄 {resume}</span><button onClick={removeResume}>Delete resume data</button></div>}
+        <a className="team" href="/dashboard" target="_blank" rel="noopener">Analytics dashboard ↗</a>
       </aside>
 
       <section className="chat" aria-label="Conversation">

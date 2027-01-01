@@ -26,6 +26,7 @@ h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
 .title, .last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .title { font-weight: 600; }
 .when, .last { font-size: 12.5px; color: var(--soft); } .last { grid-column: 1 / -1; }
 .icon { padding: 10px; opacity: .55; } .icon:hover { opacity: 1; }
+.team { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--green); }
 .resume { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
 .resume button { display: block; padding: 4px 0 0; color: var(--bad); text-decoration: underline; }
 .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--wall); }
@@ -73,6 +74,7 @@ h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
 .dash h1 { font-size: 24px; } .dash h2 { font-size: 16px; margin-bottom: 12px; } .dash h3 { font-size: 14px; } .dash small, .dash > header p { color: var(--soft); } .dash a { color: var(--accent); }
 .dash nav { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #e4e9e7; } .dash nav a { padding: 5px 12px; border-radius: 7px; color: var(--ink); text-decoration: none; } .dash nav [aria-current] { background: #fff; font-weight: 600; }
 .dash section { padding: 18px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+.dash .demo { margin-bottom: 16px; padding: 10px 14px; border-radius: 10px; background: #ebe4fb; }
 .dash .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px; }
 .tiles div { display: flex; flex-direction: column; } .tiles span { color: var(--soft); } .tiles strong { font-size: 26px; line-height: 1.25; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 0 16px; }
